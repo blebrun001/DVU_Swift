@@ -94,4 +94,6 @@ DVU.entitlements      Sandbox permissions for the macOS target
 - Implement unit tests around retry/backoff logic and checksum hashing.
 
 ## License
-No explicit license has been provided. Add one (e.g., MIT, Apache 2.0) if you intend to distribute the application.
+[![License: CC BY-NC 4.0](https://img.shields.io/badge/License-CC_BY--NC_4.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc/4.0/)
+
+DVU is distributed under the [Creative Commons Attribution-NonCommercial 4.0 International License](https://creativecommons.org/licenses/by-nc/4.0/). You are free to share and adapt the material with attribution for non-commercial purposes, and no additional restrictions beyond the license terms apply.
