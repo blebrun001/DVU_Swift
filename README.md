@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="DVU/Assets.xcassets/AppIcon.appiconset/DVU1024.png" alt="DVU logo" width="160" height="160" />
+</p>
+
 # DVU — Dataverse macOS Uploader
 
 DVU is a SwiftUI macOS application that streamlines uploading large batches of files to a Dataverse dataset. It automates direct S3 uploads when available, falls back to the Dataverse multipart API when necessary, and keeps a live log so you always know what is happening. The app is sandboxed, respects security-scoped bookmarks, and provides configurable retry and deduplication policies tailored to long-running ingestion jobs.
