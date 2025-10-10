@@ -46,7 +46,7 @@ struct ContentView: View {
 
     private enum SectionTab: String, CaseIterable, Identifiable {
         case configuration = "Configuration"
-        case monitoring = "Suivi"
+        case monitoring = "Monitoring"
 
         var id: Self { self }
     }
@@ -82,7 +82,7 @@ struct ContentView: View {
                 }
             }
             .background(Color(nsColor: .windowBackgroundColor))
-            .navigationTitle("Uploader Dataverse")
+            .navigationTitle("Dataverse Uploader")
         }
         .frame(minWidth: 900, minHeight: 640)
     }
@@ -117,10 +117,10 @@ struct ContentView: View {
     }
 
     private var connectionGroup: some View {
-        GroupBox("Connexion Dataverse") {
+        GroupBox("Dataverse Connection") {
             Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 12) {
                 GridRow {
-                    Text("Serveur")
+                    Text("Server")
                         .foregroundStyle(.secondary)
                         .frame(width: formLabelWidth, alignment: .trailing)
                     TextField("https://…", text: $settings.server)
@@ -131,7 +131,7 @@ struct ContentView: View {
                     Text("API Key")
                         .foregroundStyle(.secondary)
                         .frame(width: formLabelWidth, alignment: .trailing)
-                    SecureField("clé API", text: $settings.apiKey)
+                    SecureField("API key", text: $settings.apiKey)
                         .textFieldStyle(.roundedBorder)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -148,10 +148,10 @@ struct ContentView: View {
     }
 
     private var uploadOptionsGroup: some View {
-        GroupBox("Options d’upload") {
+        GroupBox("Upload Options") {
             Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 10) {
                 GridRow {
-                    Text("Regex d’exclusion")
+                    Text("Exclude regex")
                         .foregroundStyle(.secondary)
                         .frame(width: formLabelWidth, alignment: .trailing)
                     TextField(#"^\..*"#, text: $settings.excludeRegex)
@@ -168,7 +168,7 @@ struct ContentView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 GridRow {
-                    Text("Reprise auto")
+                    Text("Auto resume")
                         .foregroundStyle(.secondary)
                         .frame(width: formLabelWidth, alignment: .trailing)
                     Toggle("", isOn: $settings.resumeOnFailure)
@@ -177,7 +177,7 @@ struct ContentView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 GridRow {
-                    Text("Index (temps)")
+                    Text("Index (time)")
                         .foregroundStyle(.secondary)
                         .frame(width: formLabelWidth, alignment: .trailing)
                     Stepper(value: $settings.indexRefreshIntervalSeconds, in: 5...600, step: 5) {
@@ -186,7 +186,7 @@ struct ContentView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 GridRow {
-                    Text("Index (fichiers)")
+                    Text("Index (files)")
                         .foregroundStyle(.secondary)
                         .frame(width: formLabelWidth, alignment: .trailing)
                     Stepper(value: $settings.indexRefreshEveryNFiles, in: 1...500, step: 1) {
@@ -208,7 +208,7 @@ struct ContentView: View {
     }
 
     private var selectionSummaryGroup: some View {
-        GroupBox("Sélection & résumé") {
+        GroupBox("Selection & Summary") {
             VStack(alignment: .leading, spacing: 16) {
                 FileListView(items: $state.items)
                 Divider()
@@ -221,17 +221,17 @@ struct ContentView: View {
     }
 
     private var commandGroup: some View {
-        GroupBox("Commandes") {
+        GroupBox("Commands") {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 12) {
-                    Button(state.isRunning ? "Arrêter" : "Uploader") {
+                    Button(state.isRunning ? "Stop" : "Upload") {
                         if state.isRunning {
                             uploadTask?.cancel()
                             uploadTask = nil
                             state.isRunning = false
                             state.retryMessage = ""
                             state.progressText = ""
-                            state.appendLog("⛔️ Upload annulé par l'utilisateur")
+                            state.appendLog("⛔️ Upload canceled by the user")
                         } else {
                             uploadTask = Task { await runUpload() }
                         }
@@ -246,7 +246,7 @@ struct ContentView: View {
 
                     Spacer()
 
-                    Button("Copier le log") {
+                    Button("Copy Log") {
                         NSPasteboard.general.clearContents()
                         NSPasteboard.general.setString(state.logEntries.joined(separator: "\n"), forType: .string)
                     }
@@ -276,7 +276,7 @@ struct ContentView: View {
     }
 
     private var liveLogGroup: some View {
-        GroupBox("Journal en direct") {
+        GroupBox("Live Log") {
             LogView(entries: state.logEntries,
                     retryMessage: state.retryMessage,
                     cancelMessage: "")
@@ -287,12 +287,12 @@ struct ContentView: View {
     /// Launch the upload workflow and bridge progress back to the UI.
     private func runUpload() async {
         guard let serverURL = URL(string: settings.server) else {
-            state.appendLog("Serveur invalide: \(settings.server)")
+            state.appendLog("Invalid server: \(settings.server)")
             return
         }
         state.isRunning = true
-        state.progressText = "Démarrage…"
-        state.appendLog("== Début upload ==")
+        state.progressText = "Starting..."
+        state.appendLog("== Upload started ==")
 
         let client = DataverseClient(server: serverURL, apiKey: settings.apiKey)
         let coordinator = UploadCoordinator(
@@ -304,11 +304,11 @@ struct ContentView: View {
         do {
             try await coordinator.uploadItems(state.items, log: { msg in
                 DispatchQueue.main.async {
-                    if msg.hasPrefix("Erreur réseau, réessai") {
+                    if msg.hasPrefix("Network error, retry") {
                         self.state.retryMessage = msg
                     } else {
                         self.state.appendLog(msg)
-                        if !msg.contains("Erreur réseau") {
+                        if !msg.contains("Network error") {
                             self.state.retryMessage = ""
                         }
                     }
@@ -322,21 +322,21 @@ struct ContentView: View {
                 self.state.isRunning = false
                 self.state.progressText = ""
                 self.state.retryMessage = ""
-                self.state.appendLog("== Terminé ==")
+                self.state.appendLog("== Upload completed ==")
             }
         } catch is CancellationError {
             DispatchQueue.main.async {
                 self.state.isRunning = false
                 self.state.progressText = ""
                 self.state.retryMessage = ""
-                self.state.appendLog("⛔️ Upload annulé")
+                self.state.appendLog("⛔️ Upload canceled")
             }
         } catch {
             DispatchQueue.main.async {
                 self.state.isRunning = false
                 self.state.progressText = ""
                 self.state.retryMessage = ""
-                self.state.appendLog("Erreur: \(error.localizedDescription)")
+                self.state.appendLog("Error: \(error.localizedDescription)")
             }
         }
     }

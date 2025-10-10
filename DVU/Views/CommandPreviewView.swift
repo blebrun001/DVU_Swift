@@ -20,7 +20,7 @@ public struct CommandPreviewView: View {
         VStack(alignment: .leading, spacing: 16) {
             Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 8) {
                 GridRow {
-                    Text("Serveur")
+                    Text("Server")
                         .foregroundStyle(.secondary)
                     Text(server.isEmpty ? "—" : server)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -32,7 +32,7 @@ public struct CommandPreviewView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 GridRow {
-                    Text("Exclusion")
+                    Text("Exclude")
                         .foregroundStyle(.secondary)
                     Text(excludeRegex.isEmpty ? "—" : excludeRegex)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -43,11 +43,11 @@ public struct CommandPreviewView: View {
             Divider()
 
             HStack {
-                Label("\(count) élément(s) sélectionnés", systemImage: "tray.full")
+                Label("\(count) item(s) selected", systemImage: "tray.full")
                     .font(.subheadline.weight(.semibold))
                 Spacer()
                 if count == 0 {
-                    Text("Ajoutez des fichiers pour activer l’upload")
+                    Text("Add files to enable upload")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }

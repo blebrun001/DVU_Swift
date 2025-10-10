@@ -15,14 +15,14 @@ struct FileListView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
-                Label(items.isEmpty ? "Aucun élément" : "\(items.count) élément(s)", systemImage: "tray.full")
+                Label(items.isEmpty ? "No items" : "\(items.count) item(s)", systemImage: "tray.full")
                     .font(.subheadline.weight(.semibold))
 
                 Spacer()
 
                 ControlGroup {
-                    Button("Ajouter…", action: pickItems)
-                    Button("Vider") { items.removeAll() }
+                    Button("Add…", action: pickItems)
+                    Button("Clear") { items.removeAll() }
                         .disabled(items.isEmpty)
                 }
                 .controlSize(.small)
@@ -63,7 +63,7 @@ struct FileListView: View {
     /// Present a security-scoped file picker and merge the selection with the current list.
     private func pickItems() {
         let panel = NSOpenPanel()
-        panel.title = "Ajouter fichiers ou dossiers"
+        panel.title = "Add files or folders"
         panel.canChooseFiles = true
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = true
